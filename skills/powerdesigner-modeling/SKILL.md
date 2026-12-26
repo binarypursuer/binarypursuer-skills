@@ -1,6 +1,6 @@
 ---
 name: powerdesigner-modeling
-description: 基于 Windows 本机 PowerDesigner 16.5 COM 自动化完成信息系统全链路建模（BPM 业务流程、OOM 面向对象 UML 四图、CDM 概念数据模型、LDM 逻辑数据模型、PDM 物理数据模型）、300-DPI 高清矢量图导出、正向工程 SQL DDL 生成、SQL Server 物理建库并分离导出 .mdf/.ldf 源文件，以及配套规范 Word 课程设计报告排版。当用户需要用 PowerDesigner 画图/建模、生成 .bpm/.oom/.cdm/.ldm/.pdm 源文件、正向工程生成 SQL/SQL Server .mdf/.ldf 数据库，或完成《信息系统开发与管理》/数据库建模课程设计时触发。
+description: 基于 Windows 本机 PowerDesigner 16.5 COM 自动化完成信息系统全链路建模（BPM 业务流程、OOM 面向对象 UML 四图、CDM 概念数据模型、LDM 逻辑数据模型、PDM 物理数据模型）、300-DPI 高清矢量图导出、正向工程 SQL DDL 生成、SQL Server 物理建库并分离导出 .mdf/.ldf 源文件，以及配套规范 Word 报告排版。仅当用户明确要求使用 PowerDesigner 画图/建模、生成或操作 .bpm/.oom/.cdm/.ldm/.pdm 源文件，或通过 PowerDesigner 正向工程导出 SQL/数据库时触发。
 ---
 
 # PowerDesigner 16.5 全链路自动化建模技能

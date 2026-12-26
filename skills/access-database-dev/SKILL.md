@@ -1,6 +1,6 @@
 ---
 name: access-database-dev
-description: 基于 Windows 本机 Microsoft Access COM (win32com + DAO) 全链路自动化创建与操作 .accdb 数据库系统，覆盖数据表、主键/索引、有效性规则、参照完整性、多对多拆中间表、选择/计算/参数/分组汇总查询、高对比度业务窗体与双层导航主控界面、分组汇总统计报表与单页调优、条件宏与子宏组、实用 VBA 模块、矢量报表出图及真机高清界面截图。当用户需要创建、编辑或调试 Access (.accdb) 数据库、通过 Python 自动化操作本机 Access、实现导航窗体/条件宏/VBA 或排查 Access COM 故障时触发。
+description: 基于 Windows 本机 Microsoft Access COM (win32com + DAO) 全链路自动化创建与操作 .accdb 数据库系统，覆盖数据表、主键/索引、有效性规则、参照完整性、多对多拆中间表、选择/计算/参数/分组汇总查询、高对比度业务窗体与双层导航主控界面、分组汇总统计报表与单页调优、条件宏与子宏组及实用 VBA 模块。当用户需要创建、编辑或调试 Access (.accdb) 数据库、通过 Python 自动化操作本机 Access、实现导航窗体/条件宏/VBA 或排查 Access COM 故障时触发。
 ---
 
 # Microsoft Access 全链路自动化开发技能
@@ -11,10 +11,10 @@ description: 基于 Windows 本机 Microsoft Access COM (win32com + DAO) 全链�
 
 开工前执行两项核查：
 
-1. **环境探针**：运行 `python scripts/access_helpers.py --self-test`，确认本机已注册 `Access.Application`、模板资产齐全，且已安装 `pywin32`、`Pillow`、`PyMuPDF (fitz)`。
+1. **环境探针**：运行 `python scripts/access_helpers.py --self-test`，确认本机已注册 `Access.Application`、模板资产齐全，且已安装 `pywin32`。
 2. **业务与约束确认**：若用户未明确业务场景、中/英文命名偏好、表数量/记录量要求、加分项（导航窗体、条件宏、VBA）或需植入的个人信息（如学号/姓名），先简短澄清后再动工。
 
-## 标准 4 步自动化构建与验证工作流
+## 标准 3 步自动化构建与验证工作流
 
 ### 第 1 步：数据模型与关系落库（DAO）
 
@@ -45,16 +45,10 @@ description: 基于 Windows 本机 Microsoft Access COM (win32com + DAO) 全链�
 1. 统计各表记录数及全部查询返回行数（参数查询经 `qd.Parameters(0).Value = ...` 赋值测试）。
 2. 调用 `app.Eval(...)` 验证自定义 VBA 函数计算结果与手算一致。
 3. **传 `dbFailOnError = 128`** 执行违例 SQL（`db.Execute(bad_sql, 128)`），确保有效性规则与参照完整性真正抛出异常并拦截非法写入（不传 `128` 会静默吞错）。
-
-### 第 4 步：矢量报表导出与真机高清截图验收
-
-若需要界面演示、验收或留档截图：
-- **统计报表高清出图**：调用 `export_report_png()` 将报表先矢量导出为 PDF 再由 PyMuPDF 220 DPI 转 PNG；若发现总计行跨到第 2 页，紧缩页边距与主体/组节高度使之单页完整呈现。
-- **Access 真机截图**：调用 `capture_access_window()`（自动开启 DPI 感知、将鼠标移至 `(12, 12)` 防任务栏预览遮挡、温和置顶截取）；**务必将 `关系` 视图 (`acCmdRelationships = 133`) 排在最后一步截取**，防止关系窗口阻塞后续对象打开。
-- **收尾验收**：逐张查看输出图片排查文字截断、按钮隐身或弹窗遮挡，完成后关闭所有 `MSACCESS.EXE` 进程确保无 `.laccdb` 锁文件残留。
+4. **安全收尾**：验证完成后正常关闭数据库与 `Access.Application` 实例，确认目标目录下无 `.laccdb` 锁文件残留。
 
 ## 捆绑资源导航
 
-- **[scripts/access_helpers.py](scripts/access_helpers.py)**：实测可靠的 Access COM 辅助库（零弹窗模板加载、`get_section`、`style_readable_button`、`load_macro_utf16`、`load_vba_module_gbk`、`export_report_png`、`capture_access_window`、`--self-test`）。
-- **[references/access-com-pitfalls.md](references/access-com-pitfalls.md)**：Access 16.0 COM、DAO、宏引号转义、VBA 编码、按钮主题、导航窗体与截图的完整避坑速查手册。
+- **[scripts/access_helpers.py](scripts/access_helpers.py)**：实测可靠的 Access COM 辅助库（零弹窗模板加载、`get_section`、`style_readable_button`、`load_macro_utf16`、`load_vba_module_gbk`、`--self-test`）。
+- **[references/access-com-pitfalls.md](references/access-com-pitfalls.md)**：Access 16.0 COM、DAO、宏引号转义、VBA 编码、按钮主题、导航窗体与报表排版的完整避坑速查手册。
 - **[assets/](assets/)**：零弹窗 UTF-16LE 窗体/子窗体/报表骨架模板（`min_form_hdr.txt`、`min_subform.txt`、`min_report_hdr.txt`）。

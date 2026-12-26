@@ -2,17 +2,15 @@
 """
 Microsoft Access 16.0+ COM 自动化可靠工具库 (Windows)
 封装零弹窗骨架建窗体/报表、DISPATCH_PROPERTYGET 节访问、高对比跨版本按钮样式、
-UTF-16 条件宏/子宏导入、GBK VBA 模块导入、矢量报表出图与真机高清截图。
+UTF-16 条件宏/子宏导入与 GBK VBA 模块导入。
 
 用法：
   python access_helpers.py --self-test   # 检查本机 Access COM 与依赖环境
 """
 import argparse
-import ctypes
 import os
 import shutil
 import sys
-import time
 
 try:
     import pythoncom
@@ -184,77 +182,6 @@ def load_vba_module_gbk(app, module_name: str, code: str, scratch_dir: str) -> N
     app.LoadFromText(AC_MODULE, module_name, mp)
 
 
-def export_report_png(app, report_name: str, out_png: str, scratch_dir: str, dpi: int = 220) -> int:
-    """将 Access 报表矢量导出为 PDF 后渲染为高清晰度 PNG，返回报表总页数"""
-    import fitz
-
-    os.makedirs(scratch_dir, exist_ok=True)
-    os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
-    pdf_path = os.path.join(scratch_dir, f"{report_name}.pdf")
-    if os.path.exists(pdf_path):
-        os.remove(pdf_path)
-    app.DoCmd.OutputTo(AC_REPORT, report_name, "PDF Format (*.pdf)", pdf_path, False)
-    doc = fitz.open(pdf_path)
-    page_count = len(doc)
-    doc[0].get_pixmap(dpi=dpi).save(out_png)
-    doc.close()
-    return page_count
-
-
-def enable_dpi_awareness() -> None:
-    """开启高分屏 DPI 感知，防止截图坐标偏移或模糊"""
-    try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)
-    except Exception:
-        try:
-            ctypes.windll.user32.SetProcessDPIAware()
-        except Exception:
-            pass
-
-
-def capture_access_window(out_png: str, wait: float = 0.9, trim_shadow: int = 8) -> bool:
-    """
-    安全置顶并截取当前可见 Access 主窗口 (OMain)：
-    - 截屏前将鼠标停泊至 (12, 12)，杜绝任务栏缩略图或悬停提示入镜；
-    - 使用 HWND_TOPMOST/NOTOPMOST 置顶，避免 SetForegroundWindow 抛出权限异常。
-    """
-    import win32con
-    import win32gui
-    from PIL import ImageGrab
-
-    enable_dpi_awareness()
-    try:
-        ctypes.windll.user32.SetCursorPos(12, 12)
-    except Exception:
-        pass
-    time.sleep(wait)
-
-    hwnds = []
-    win32gui.EnumWindows(
-        lambda h, _: hwnds.append(h) if win32gui.IsWindowVisible(h) and win32gui.GetClassName(h) == "OMain" else None,
-        None,
-    )
-    if not hwnds:
-        return False
-    hwnd = hwnds[0]
-    try:
-        win32gui.ShowWindow(hwnd, win32con.SW_MAXIMIZE)
-        win32gui.SetWindowPos(hwnd, win32con.HWND_TOPMOST, 0, 0, 0, 0, win32con.SWP_NOMOVE | win32con.SWP_NOSIZE)
-        win32gui.SetWindowPos(hwnd, win32con.HWND_NOTOPMOST, 0, 0, 0, 0, win32con.SWP_NOMOVE | win32con.SWP_NOSIZE)
-    except Exception:
-        pass
-    try:
-        ctypes.windll.user32.SetCursorPos(12, 12)
-    except Exception:
-        pass
-    time.sleep(0.35)
-    left, top, right, bottom = win32gui.GetWindowRect(hwnd)
-    bbox = (max(0, left + trim_shadow), max(0, top + trim_shadow), right - trim_shadow, bottom - trim_shadow)
-    os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
-    ImageGrab.grab(bbox=bbox, all_screens=True).save(out_png)
-    return True
-
-
 def self_test() -> int:
     print("=== access-database-dev 环境自检 ===")
     ok = True
@@ -264,7 +191,7 @@ def self_test() -> int:
         print(f"  [asset] {tpl}: {'OK' if exists else 'MISSING'}")
         ok = ok and exists
 
-    for mod_name in ("win32com.client", "pythoncom", "win32gui", "PIL", "fitz"):
+    for mod_name in ("win32com.client", "pythoncom"):
         try:
             __import__(mod_name)
             print(f"  [py]    {mod_name}: OK")

@@ -7,7 +7,7 @@
 4. [按钮“白底白字隐身”与控件属性陷阱](#4-按钮白底白字隐身与控件属性陷阱)
 5. [条件宏、子宏组与 VBA 模块编码陷阱](#5-条件宏子宏组与-vba-模块编码陷阱)
 6. [教材例 9-2 / 例 9-3 主控导航窗体实践](#6-教材例-9-2--例-9-3-主控导航窗体实践)
-7. [报表分页调校与真机自动化截图要点](#7-报表分页调校与真机自动化截图要点)
+7. [报表横向单页排版与进程收尾要点](#7-报表横向单页排版与进程收尾要点)
 
 ---
 
@@ -54,12 +54,7 @@
 - **原生两级 `NavigationControl` 局限**：虽然 `DoCmd.RunCommand(693)` (`acCmdNewObjectNavigationTopLeft`) 可创建水平+左侧垂直原生导航窗体，但 COM 中 `NavigationButton.NavigationParentButton` 为只读，手工正则改 `SaveAsText` 容易破坏内部 `LayoutGroup`/`GroupTable` 导致整页空白；且中文 Access 报表目标前缀容易误识别为 `窗体.`。
 - **推荐高稳健方案**：用普通窗体骨架打造融合例 9-2（水平一级栏 + 左侧垂直二级栏）与例 9-3（个人风格按钮与嵌入式工作区 `sub主工作区`）的《系统导航主窗体》，通过精炼 VBA 动态高亮一级/二级按钮并切换 `Me.sub主工作区.SourceObject`（支持 `"窗体.xxx"`、`"查询.xxx"`、`"表.xxx"`），报表与参数查询直接由 `DoCmd.RunMacro` 弹出预览，并将该窗体写入数据库属性 `StartUpForm`。
 
-## 7. 报表分页调校与真机自动化截图要点
+## 7. 报表横向单页排版与进程收尾要点
 
-- **报表横向单页适配**：设置 `rpt.Printer.Orientation = 2`（横向），宽度控制在 `14800 twips` 以内；用 `export_report_png()` 经 PDF 导出后检查页数，若 `page_count > 1`（常见于总计行掉到第 2 页），收窄 `TopMargin`/`BottomMargin` 至 `320 twips` 并调紧 `Detail.Height`（如 `335 twips`）与各节高度即可完美单页落盘。
-- **截图顺序与防遮挡铁律**：
-  1. 截屏前调用 `SetCursorPos(12, 12)` 移走光标，防止 Windows 任务栏缩略图或悬停提示入镜；
-  2. 用 `SetWindowPos(HWND_TOPMOST -> HWND_NOTOPMOST)` 替代 `SetForegroundWindow` 避免无权限异常；
-  3. **`关系` 视图 (`acCmdRelationships = 133`) 必须放在所有截图的最后一步**，否则关系视图占用焦点且关闭时易触发保存提示，导致后续表/查询/窗体报 `命令或操作当前不可用`；
-  4. 截取宏设计视图时，`DoCmd.SelectObject(4, 宏名, True)` 后若 `RunCommand(183)` 不可用，可先聚焦主窗体再发送 `Ctrl+Enter` 进入设计视图；
-  5. 截取表设计视图展示有效性规则时，打开后按方向下键选中目标字段行，使底部字段属性栏清晰露出 `验证规则` 与 `验证文本`。
+- **报表横向单页适配**：设置 `rpt.Printer.Orientation = 2`（横向），宽度控制在 `14800 twips` 以内；若分组汇总统计报表在预览时出现总计行掉到第 2 页，收窄 `TopMargin`/`BottomMargin` 至 `320 twips` 并调紧 `Detail.Height`（如 `335 twips`）与各节高度即可单页完整呈现。
+- **清理锁文件**：脚本结束前调用 `app.CloseCurrentDatabase()` 与 `app.Quit()`，确保后台不残留 `MSACCESS.EXE` 进程和 `.laccdb` 锁文件。
